@@ -109,11 +109,13 @@
    #:text-append-styled
    #:text-insert
    #:text-insert-position
+   #:text-insert-character-position
    #:text-length
    #:text-line-of-position
    #:text-position-at
    #:text-range
    #:text-replace
+   #:text-replace-characters
    #:text-replace-styled
    #:text-scroll-to-end
    #:text-at-end-p
@@ -433,6 +435,26 @@
    #:window-set-modal
    #:event-clicks
    #:event-key
+   #:on-input
+   #:key-event
+   #:make-key-event
+   #:key-event-code
+   #:key-event-state
+   #:key-event-text
+   #:key-event-key
+   #:key-event-character
+   #:key-event-shift-p
+   #:key-event-control-p
+   #:key-event-alt-p
+   #:key-event-command-p
+   #:pointer-event
+   #:make-pointer-event
+   #:pointer-event-x
+   #:pointer-event-y
+   #:pointer-event-button
+   #:pointer-event-dx
+   #:pointer-event-dy
+   #:pointer-event-state
    #:take-focus
    #:set-when
    #:widget-x

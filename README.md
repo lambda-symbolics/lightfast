@@ -128,6 +128,21 @@ user selected; Ctrl+C copies it, Command+C on macOS. Text editors and displays o
 an `+event-key+` callback first, which may call `consume-event` to keep it
 from the widget.
 
+Use `text-insert-character-position` (also settable) and `text-replace-characters`
+for ranges counted in Lisp characters rather than bytes. Offsets count from zero,
+and the replacement range excludes its end. These offsets count Unicode code points,
+not grapheme clusters.
+
+## Input callbacks
+
+Use `on-input` to get a `key-event` or a `pointer-event` in place of the string
+passed to `on`. A key event contains the native code, modifier state and UTF-8
+text decoded as a Lisp string. Use `key-event-key` for named navigation keys and
+ASCII shortcuts. A pointer event contains widget-relative coordinates, the
+button, both wheel deltas and modifier state. You can keep either event after
+the callback returns. Registering another callback for the same widget and event
+replaces the first.
+
 ## Threads and the event loop
 
 Call `enable-thread-wakeups` once on the GUI thread, then let other threads

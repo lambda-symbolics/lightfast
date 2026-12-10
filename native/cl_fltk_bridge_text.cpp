@@ -130,10 +130,10 @@ int BufferedTextDisplay::handle(int event)
 {
     switch (event) {
     case FL_PUSH:
-        dispatch_input_callback(this, EVENT_PUSH, mouse_event_value(this));
+        dispatch_input_callback(this, EVENT_PUSH);
         break;
     case FL_RELEASE:
-        dispatch_input_callback(this, EVENT_RELEASE, mouse_event_value(this));
+        dispatch_input_callback(this, EVENT_RELEASE);
         break;
     case FL_KEYDOWN:
         // FL_COMMAND is Control, and Command on macOS.
@@ -141,7 +141,7 @@ int BufferedTextDisplay::handle(int event)
             copy_selection();
             return 1;
         }
-        if (dispatch_consumable_input(this, EVENT_KEY, key_event_value())) {
+        if (dispatch_consumable_input(this, EVENT_KEY)) {
             return 1;
         }
         break;

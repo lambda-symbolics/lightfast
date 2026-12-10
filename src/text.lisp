@@ -202,3 +202,32 @@ TEXT. On a styled display the new text takes the first style."
     (text-replace widget position position text)
     (setf (text-insert-position widget) (+ position (string-byte-length text)))
     widget))
+
+(defun %string-byte-position (string index)
+  (check-type index (integer 0 *))
+  (unless (<= index (length string))
+    (error 'type-error :datum index :expected-type `(integer 0 ,(length string))))
+  (loop for position below index sum (character-byte-length (char string position))))
+
+(defun text-insert-character-position (widget)
+  "Return the Lisp character index of the caret in the text display or editor WIDGET."
+  (let ((position (text-insert-position widget))
+        (text (value widget)))
+    (loop with bytes = 0
+          for character across text
+          for index from 0
+          when (>= bytes position) return index
+          do (incf bytes (character-byte-length character))
+          finally (return (length text)))))
+
+(defun (setf text-insert-character-position) (index widget)
+  "Move the caret before the character at INDEX in WIDGET, or to the end at its length."
+  (setf (text-insert-position widget) (%string-byte-position (value widget) index))
+  index)
+
+(defun text-replace-characters (widget start end text)
+  "Replace characters from START up to END in WIDGET with TEXT."
+  (let* ((source (value widget))
+         (from (%string-byte-position source start))
+         (to (if (eql start end) from (%string-byte-position source end))))
+    (text-replace widget from to text)))

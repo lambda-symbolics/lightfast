@@ -222,6 +222,20 @@ process on macOS the first time Cocoa computed a NaN under it."
 
 (define-bridge-function ("clfl_event_key" %event-key) :int)
 
+(define-bridge-function ("clfl_key_event" %key-event) :pointer
+  (code :pointer)
+  (state :pointer)
+  (length :pointer))
+
+(define-bridge-function ("clfl_pointer_event" %pointer-event) :int
+  (id :long-long)
+  (x :pointer)
+  (y :pointer)
+  (button :pointer)
+  (dx :pointer)
+  (dy :pointer)
+  (state :pointer))
+
 (define-bridge-function ("clfl_widget_take_focus" %widget-take-focus) :void
   (id :long-long))
 
@@ -276,6 +290,12 @@ process on macOS the first time Cocoa computed a NaN under it."
   (value :pointer))
 
 (define-bridge-function ("clfl_widget_set_callback" %widget-set-callback) :int
+  (id       :long-long)
+  (callback :pointer)
+  (token    :long-long)
+  (event    :int))
+
+(define-bridge-function ("clfl_widget_set_input_callback" %widget-set-input-callback) :int
   (id       :long-long)
   (callback :pointer)
   (token    :long-long)

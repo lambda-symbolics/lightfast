@@ -110,7 +110,7 @@ void dispatch_draw_callback(Fl_Widget *widget)
     }
 }
 
-std::string mouse_event_value(Fl_Widget *widget)
+static std::string mouse_event_value(Fl_Widget *widget)
 {
     char value[128];
     std::snprintf(value,
@@ -125,7 +125,7 @@ std::string mouse_event_value(Fl_Widget *widget)
     return value;
 }
 
-std::string key_event_value()
+static std::string key_event_value()
 {
     char value[160];
     const char *text = Fl::event_text();
@@ -138,7 +138,24 @@ std::string key_event_value()
     return value;
 }
 
-bool dispatch_input_callback(Fl_Widget *widget, int event, const std::string &value)
+bool typed_input_event(int event)
+{
+    switch (event) {
+    case EVENT_KEY:
+    case EVENT_PUSH:
+    case EVENT_DRAG:
+    case EVENT_RELEASE:
+    case EVENT_WHEEL:
+    case EVENT_ENTER:
+    case EVENT_MOVE:
+    case EVENT_LEAVE:
+        return true;
+    default:
+        return false;
+    }
+}
+
+bool dispatch_input_callback(Fl_Widget *widget, int event, const char *value)
 {
     const auto found = g_widget_ids.find(widget);
     if (found == g_widget_ids.end()) {
@@ -155,10 +172,13 @@ bool dispatch_input_callback(Fl_Widget *widget, int event, const std::string &va
         return false;
     }
 
-    callback->second.callback(found->second,
-                              event,
-                              value.c_str(),
-                              callback->second.token);
+    const auto slot = callback->second;
+    std::string legacy_value;
+    if (!value && !slot.typed_input) {
+        legacy_value = event == EVENT_KEY ? key_event_value() : mouse_event_value(widget);
+        value = legacy_value.c_str();
+    }
+    slot.callback(found->second, event, value ? value : "", slot.token);
     return true;
 }
 
@@ -221,10 +241,10 @@ void draw_placeholder(Fl_Widget *widget, bool empty, int x, int y, int height, i
     fl_draw(found->second.text.c_str(), x, top + line - fl_descent());
 }
 
-bool dispatch_consumable_input(Fl_Widget *widget, int event, const std::string &value)
+bool dispatch_consumable_input(Fl_Widget *widget, int event)
 {
     g_event_consumed = false;
-    dispatch_input_callback(widget, event, value);
+    dispatch_input_callback(widget, event);
     const bool consumed = g_event_consumed;
     g_event_consumed = false;
     return consumed;

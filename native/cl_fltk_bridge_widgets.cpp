@@ -110,7 +110,7 @@ public:
     int handle(int event) override
     {
         if (event == FL_KEYDOWN &&
-            dispatch_input_callback(this, EVENT_KEY, key_event_value())) {
+            dispatch_input_callback(this, EVENT_KEY)) {
             return 1;
         }
         // A key reaches the window only after the focused widget and every
@@ -426,7 +426,7 @@ public:
         // The application sees a key before the field does, so a search box
         // can give Up, Down, Enter and Escape to the list it filters and
         // leave every other key to ordinary editing.
-        if (event == FL_KEYDOWN && dispatch_consumable_input(this, EVENT_KEY, key_event_value())) {
+        if (event == FL_KEYDOWN && dispatch_consumable_input(this, EVENT_KEY)) {
             return 1;
         }
         const int handled = Base::handle(event);
@@ -862,7 +862,7 @@ public:
         // The application sees a key before the editor does, so that a
         // composer can claim Ctrl+Enter or Escape with CONSUME-EVENT and
         // leave every other key to ordinary editing.
-        if (event == FL_KEYDOWN && dispatch_consumable_input(this, EVENT_KEY, key_event_value())) {
+        if (event == FL_KEYDOWN && dispatch_consumable_input(this, EVENT_KEY)) {
             return 1;
         }
         const int handled = Fl_Text_Editor::handle(event);
@@ -908,25 +908,25 @@ public:
             if (focusable_) {
                 take_focus();
             }
-            return dispatch_input_callback(this, EVENT_PUSH, mouse_event_value(this)) ? 1 : Fl_Widget::handle(event);
+            return dispatch_input_callback(this, EVENT_PUSH) ? 1 : Fl_Widget::handle(event);
         case FL_DRAG:
-            return dispatch_input_callback(this, EVENT_DRAG, mouse_event_value(this)) ? 1 : Fl_Widget::handle(event);
+            return dispatch_input_callback(this, EVENT_DRAG) ? 1 : Fl_Widget::handle(event);
         case FL_RELEASE:
-            return dispatch_input_callback(this, EVENT_RELEASE, mouse_event_value(this)) ? 1 : Fl_Widget::handle(event);
+            return dispatch_input_callback(this, EVENT_RELEASE) ? 1 : Fl_Widget::handle(event);
         case FL_MOUSEWHEEL:
-            return dispatch_input_callback(this, EVENT_WHEEL, mouse_event_value(this)) ? 1 : Fl_Widget::handle(event);
+            return dispatch_input_callback(this, EVENT_WHEEL) ? 1 : Fl_Widget::handle(event);
         case FL_KEYDOWN:
-            return dispatch_input_callback(this, EVENT_KEY, key_event_value()) ? 1 : Fl_Widget::handle(event);
+            return dispatch_input_callback(this, EVENT_KEY) ? 1 : Fl_Widget::handle(event);
         case FL_ENTER:
             // FLTK sends FL_MOVE only to the widget that accepted FL_ENTER,
             // so a canvas that tracks the pointer must claim the entry.
-            dispatch_input_callback(this, EVENT_ENTER, mouse_event_value(this));
+            dispatch_input_callback(this, EVENT_ENTER);
             return (has_callback(this, EVENT_MOVE) || has_callback(this, EVENT_ENTER)) ? 1
                                                                                          : Fl_Widget::handle(event);
         case FL_MOVE:
-            return dispatch_input_callback(this, EVENT_MOVE, mouse_event_value(this)) ? 1 : Fl_Widget::handle(event);
+            return dispatch_input_callback(this, EVENT_MOVE) ? 1 : Fl_Widget::handle(event);
         case FL_LEAVE:
-            dispatch_input_callback(this, EVENT_LEAVE, mouse_event_value(this));
+            dispatch_input_callback(this, EVENT_LEAVE);
             return 1;
         case FL_FOCUS:
             if (!focusable_) {

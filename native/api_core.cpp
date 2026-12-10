@@ -311,6 +311,30 @@ int clfl_event_key()
     return Fl::event_key();
 }
 
+/// Take a snapshot before the callback runs code that can dispatch events.
+const char *clfl_key_event(int *code, int *state, int *length)
+{
+    *code = Fl::event_key();
+    *state = Fl::event_state();
+    *length = Fl::event_length();
+    return Fl::event_text();
+}
+
+int clfl_pointer_event(widget_id id, int *x, int *y, int *button, int *dx, int *dy, int *state)
+{
+    Fl_Widget *widget = find_widget(id);
+    if (!widget) {
+        return 0;
+    }
+    *x = Fl::event_x() - widget->x();
+    *y = Fl::event_y() - widget->y();
+    *button = Fl::event_button();
+    *dx = Fl::event_dx();
+    *dy = Fl::event_dy();
+    *state = Fl::event_state();
+    return 1;
+}
+
 /// Gives the widget the keyboard focus, so its callbacks see the keys.
 void clfl_widget_take_focus(widget_id id)
 {
@@ -455,6 +479,15 @@ int clfl_widget_set_callback(widget_id id,
     } else {
         entry->widget->callback(dispatch_callback);
     }
+    return 1;
+}
+
+int clfl_widget_set_input_callback(widget_id id, clfl_callback callback, widget_id token, int event)
+{
+    if (!typed_input_event(event) || !clfl_widget_set_callback(id, callback, token, event)) {
+        return 0;
+    }
+    find_entry(id)->callbacks[event].typed_input = true;
     return 1;
 }
 

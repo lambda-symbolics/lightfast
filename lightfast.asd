@@ -12,6 +12,7 @@
      (:file "bridge")
      (:file "core")
      (:file "runtime")
+     (:file "input")
      (:file "fonts")
      (:file "text")
      (:file "widgets")

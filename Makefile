@@ -64,7 +64,7 @@ LDFLAGS += $(HOST_LDFLAGS) $(FLTK_LDFLAGS) $(HOST_LIBS)
 # of any other copy ASDF knows about, and keep their FASLs under build/.
 LISP_ENV := CL_SOURCE_REGISTRY=$(CURDIR)/:$(CL_SOURCE_REGISTRY) ASDF_OUTPUT_TRANSLATIONS=$(CURDIR)/:$(CURDIR)/build/common-lisp-cache/
 
-.PHONY: all native check check-headless check-display smoke layout-smoke widget-smoke awake-smoke font-smoke text-smoke canvas-smoke demo layout-visual flat-theme-visual flat-theme-capture scrollbar-visual button-ellipsis-visual modern-widgets-visual clean
+.PHONY: all native check check-headless check-display smoke layout-smoke widget-smoke awake-smoke font-smoke text-smoke input-smoke canvas-smoke demo layout-visual flat-theme-visual flat-theme-capture scrollbar-visual button-ellipsis-visual modern-widgets-visual clean
 
 all: native
 
@@ -80,7 +80,7 @@ check: check-headless check-display
 # two groups apart, so a new check joins the group it belongs to.
 check-headless: smoke layout-smoke
 
-check-display: widget-smoke awake-smoke font-smoke text-smoke canvas-smoke
+check-display: widget-smoke awake-smoke font-smoke text-smoke input-smoke canvas-smoke
 
 smoke: native
 	$(LISP_ENV) $(SBCL) --noinform --non-interactive --load scripts/smoke-load.lisp
@@ -99,6 +99,12 @@ font-smoke: native
 
 text-smoke: native
 	$(LISP_ENV) $(GUI_ENV) $(SBCL) --noinform --non-interactive --load scripts/smoke-text.lisp
+
+build/input-events$(suffix $(BRIDGE)): scripts/input-events.cpp $(BRIDGE)
+	$(CXX) $(CXXFLAGS) $< $(abspath $(BRIDGE)) -o $@ $(LDFLAGS)
+
+input-smoke: build/input-events$(suffix $(BRIDGE))
+	$(LISP_ENV) $(GUI_ENV) $(SBCL) --noinform --non-interactive --load scripts/smoke-input.lisp --end-toplevel-options $(abspath $<)
 
 canvas-smoke: native
 	$(LISP_ENV) $(GUI_ENV) $(SBCL) --noinform --non-interactive --load scripts/smoke-canvas.lisp

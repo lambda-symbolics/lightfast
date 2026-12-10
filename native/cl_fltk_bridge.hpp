@@ -167,6 +167,7 @@ enum EventKind {
 struct CallbackSlot {
     clfl_callback callback = nullptr;
     widget_id token = 0;
+    bool typed_input = false;
 };
 
 struct Entry {
@@ -179,7 +180,8 @@ struct Entry {
 
 void dispatch_resize_callback(Fl_Widget *widget);
 void dispatch_draw_callback(Fl_Widget *widget);
-bool dispatch_input_callback(Fl_Widget *widget, int event, const std::string &value);
+bool dispatch_input_callback(Fl_Widget *widget, int event, const char *value = nullptr);
+bool typed_input_event(int event);
 /// Whether WIDGET has a callback installed for EVENT.
 bool has_callback(Fl_Widget *widget, int event);
 /// Draws WIDGET's placeholder, when it has one and EMPTY holds, with its
@@ -189,8 +191,6 @@ void draw_placeholder(Fl_Widget *widget, bool empty, int x, int y, int height, i
 void set_placeholder(Fl_Widget *widget, const char *text, int font);
 void forget_placeholder(Fl_Widget *widget);
 bool set_canvas_focusable(Fl_Widget *widget, bool enabled);
-std::string key_event_value();
-std::string mouse_event_value(Fl_Widget *widget);
 void timer_dispatch_callback(void *data);
 void clear_timers();
 void finish_window_close(Fl_Widget *widget);
@@ -223,7 +223,7 @@ extern bool g_window_close_cancelled;
 /// not pass the event on to FLTK's own handling.
 extern bool g_event_consumed;
 /// Run the input callback for EVENT and report whether it consumed the event.
-bool dispatch_consumable_input(Fl_Widget *widget, int event, const std::string &value);
+bool dispatch_consumable_input(Fl_Widget *widget, int event);
 /// Title text owned on behalf of each window: Fl_Window::label() keeps the
 /// pointer it is given rather than a copy, and it is that call, not
 /// copy_label(), that reaches the window manager.

@@ -200,22 +200,21 @@ application asks about unsaved work before the window goes."
   (%widget-set-stock-icon (widget-id widget) (stock-icon-name icon-name))
   widget)
 
-(defun on (widget callback &key (event +event-activate+))
-  (let ((token (next-callback-token
-                (lambda (widget-id event value)
-                  (declare (ignore widget-id))
-                  (refresh-geometry widget)
-                  (funcall callback
-                           widget
-                           event
-                           value)))))
-    (unless (plusp (%widget-set-callback (widget-id widget)
-                                         (cffi:callback callback-dispatch)
-                                         token
-                                         event))
+(defun %on (widget event callback register)
+  (let ((token (next-callback-token callback)))
+    (unless (plusp (funcall register (widget-id widget) (cffi:callback callback-dispatch) token event))
       (remhash token *callback-registry*)
       (error "Unable to install FLTK callback for widget ~D." (widget-id widget)))
     widget))
+
+(defun on (widget callback &key (event +event-activate+))
+  "Call CALLBACK with WIDGET, EVENT and the legacy string payload."
+  (%on widget event
+       (lambda (id event value)
+         (declare (ignore id))
+         (refresh-geometry widget)
+         (funcall callback widget event value))
+       #'%widget-set-callback))
 
 (defun on-resize (widget callback)
   (on widget
