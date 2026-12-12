@@ -24,3 +24,15 @@ extern "C" int lightfast_smoke_wheel(clfl_bridge::widget_id id)
     Fl::e_state = FL_ALT;
     return widget->handle(FL_MOUSEWHEEL);
 }
+
+extern "C" int lightfast_smoke_styles(clfl_bridge::widget_id id, const char *expected)
+{
+    auto *display = dynamic_cast<Fl_Text_Display *>(clfl_bridge::find_widget(id));
+    if (!display || !display->style_buffer()) {
+        return 0;
+    }
+    char *bytes = display->style_buffer()->text();
+    const bool match = bytes && std::strcmp(bytes, expected) == 0;
+    std::free(bytes);
+    return match;
+}

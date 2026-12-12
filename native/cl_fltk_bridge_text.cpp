@@ -34,18 +34,26 @@ void BufferedTextDisplay::set_styles(int count, const int *fonts, const int *siz
         entry.bgcolor = fl_rgb_color((backgrounds[index] >> 16) & 0xFF, (backgrounds[index] >> 8) & 0xFF, backgrounds[index] & 0xFF);
         styles_.push_back(entry);
     }
-    if (!style_buffer_) {
-        style_buffer_ = std::make_unique<Fl_Text_Buffer>();
-        // Text already present is given the first style.
-        const std::string fill(static_cast<std::size_t>(buffer_->length()), 'A');
-        style_buffer_->text(fill.c_str());
-    }
     if (styles_.empty()) {
         highlight_data(nullptr, nullptr, 0, 'A', nullptr, nullptr);
+        style_buffer_.reset();
     } else {
+        if (!style_buffer_) {
+            style_buffer_ = std::make_unique<Fl_Text_Buffer>();
+        }
+        // A new table invalidates all previous style indices.
+        style_buffer_->text(std::string(buffer_->length(), 'A').c_str());
         highlight_data(style_buffer_.get(), styles_.data(), static_cast<int>(styles_.size()), 'A', nullptr, nullptr);
     }
     redraw();
+}
+
+void BufferedTextDisplay::set_text(const char *text)
+{
+    if (style_buffer_) {
+        style_buffer_->text(std::string(std::strlen(text), 'A').c_str());
+    }
+    buffer_->text(text);
 }
 
 std::string BufferedTextDisplay::style_fill(const char *text, const char *styles, bool *ok) const

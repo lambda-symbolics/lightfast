@@ -53,4 +53,26 @@
          (assert (string= legacy-wheel (format nil "17 29 0 -2 3 ~D" lightfast:+modifier-alt+))))
     (lightfast:destroy window)))
 
+(lightfast::define-bridge-function ("lightfast_smoke_styles" smoke-styles) :int
+  (id :long-long) (expected :string))
+
+(let* ((window (lightfast:make-window :width 200 :height 150))
+       (display (lightfast:make-text-display :parent window :width 200 :height 150))
+       (id (lightfast:widget-id display)))
+  (unwind-protect
+       (progn
+         (lightfast:text-set-styles display '((:size 12) (:size 16)))
+         (lightfast:text-append-styled display '(("x" . 1)))
+         (assert (= 1 (smoke-styles id "B")))
+         (setf (lightfast:value display) "")
+         (lightfast:text-append-styled display '(("y" . 0)))
+         (assert (= 1 (smoke-styles id "A")))
+         (setf (lightfast:value display) "é")
+         (lightfast:text-append-styled display '(("界" . 1)))
+         (assert (= 1 (smoke-styles id "AABBB")))
+         (lightfast:text-set-styles display '((:size 12)))
+         (assert (string= "é界" (lightfast:value display)))
+         (assert (= 1 (smoke-styles id "AAAAA"))))
+    (lightfast:destroy window)))
+
 (format t "~&Lightfast input smoke passed.~%")

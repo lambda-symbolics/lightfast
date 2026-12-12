@@ -134,6 +134,8 @@ void set_widget_value(Fl_Widget *widget, const char *value)
     const char *text = value ? value : "";
     if (auto *input = dynamic_cast<Fl_Input *>(widget)) {
         input->value(text);
+    } else if (auto *styled = dynamic_cast<BufferedTextDisplay *>(widget)) {
+        styled->set_text(text);
     } else if (auto *text_display = dynamic_cast<Fl_Text_Display *>(widget)) {
         if (Fl_Text_Buffer *buffer = text_display->buffer()) {
             buffer->text(text);

@@ -274,6 +274,8 @@ public:
     /// Replace the style table; entries are (font, size, 0xRRGGBB, attributes, 0xRRGGBB background).
     void set_styles(int count, const int *fonts, const int *sizes, const unsigned *colors,
                     const unsigned *attributes, const unsigned *backgrounds);
+    /// Assign plain text, resetting all styles to the first entry.
+    void set_text(const char *text);
     /// Append TEXT with one style letter per byte in STYLES, or style A throughout.
     bool append_styled(const char *text, const char *styles);
     /// Replace the bytes START to END with TEXT and STYLES.
