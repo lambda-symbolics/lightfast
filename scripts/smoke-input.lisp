@@ -56,11 +56,26 @@
 (lightfast::define-bridge-function ("lightfast_smoke_styles" smoke-styles) :int
   (id :long-long) (expected :string))
 
+(lightfast::define-bridge-function ("lightfast_smoke_copy_key" smoke-copy-key) :int
+  (id :long-long) (insert :int))
+
 (let* ((window (lightfast:make-window :width 200 :height 150))
        (display (lightfast:make-text-display :parent window :width 200 :height 150))
        (id (lightfast:widget-id display)))
   (unwind-protect
        (progn
+         ;; Neither copy key should bypass the callback, even without a selection.
+         (let ((calls 0))
+           (lightfast:on-input display (lambda (widget event key)
+                                         (declare (ignore widget event))
+                                         (assert (lightfast:key-event-command-p key))
+                                         (incf calls)
+                                         (when (eql #\c (lightfast:key-event-key key))
+                                           (lightfast:consume-event))))
+           (assert (= 1 (smoke-copy-key id 0)))
+           (assert (= 1 calls))
+           (assert (= 1 (smoke-copy-key id 1)))
+           (assert (= 2 calls)))
          (lightfast:text-set-styles display '((:size 12) (:size 16)))
          (lightfast:text-append-styled display '(("x" . 1)))
          (assert (= 1 (smoke-styles id "B")))

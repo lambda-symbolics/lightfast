@@ -36,3 +36,14 @@ extern "C" int lightfast_smoke_styles(clfl_bridge::widget_id id, const char *exp
     std::free(bytes);
     return match;
 }
+
+extern "C" int lightfast_smoke_copy_key(clfl_bridge::widget_id id, int insert)
+{
+    static char text[] = "";
+    auto *widget = clfl_bridge::find_widget(id);
+    Fl::e_state = FL_COMMAND;
+    Fl::e_keysym = insert ? FL_Insert : 'c';
+    Fl::e_text = text;
+    Fl::e_length = 0;
+    return widget->handle(FL_KEYDOWN);
+}
