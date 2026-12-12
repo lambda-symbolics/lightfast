@@ -31,6 +31,19 @@
   (assert-rect :b placements 34 0 33 20)
   (assert-rect :c placements 67 0 33 20))
 
+;; A wide row redistributes growth after every other child hits its cap.
+(let* ((children (loop for i below 2000
+                       collect (lightfast:make-layout-item i :basis 0 :grow 1
+                                                            :max-width (when (evenp i) 1))))
+       (row (lightfast:make-layout-row :children children :gap 1))
+       (placements (lightfast:compute-layout row (lightfast:make-rect :width 5999 :height 1))))
+  (assert (= 2000 (length placements)))
+  (loop for placement in placements
+        for i from 0
+        for rect = (lightfast:layout-placement-rect placement)
+        do (assert (= i (lightfast:layout-placement-target placement)))
+           (assert (= (if (evenp i) 1 3) (lightfast:rect-width rect)))
+           (assert (= (- (* 3 i) (mod i 2)) (lightfast:rect-x rect)))))
 ;; Fixed basis, weighted growth, padding, and gaps compose without hand arithmetic.
 (let* ((layout
          (lightfast:make-layout-row

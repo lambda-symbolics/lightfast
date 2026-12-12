@@ -274,26 +274,27 @@ unused main-axis space, and ALIGN controls child placement across the column."
 
 (defun %weighted-allocation (amount weights capacities)
   (let* ((count (length weights))
+         (weights (coerce weights 'vector))
          (allocation (make-array count :initial-element 0))
          (remaining amount)
          (remaining-capacities (coerce capacities 'vector)))
     (loop while (plusp remaining) do
       (let* ((active
-               (loop for weight in weights
+               (loop for weight across weights
                      for index from 0
                      for capacity = (aref remaining-capacities index)
                      when (and (plusp weight)
                                (or (null capacity) (plusp capacity)))
                        collect index))
              (total-weight
-               (loop for index in active sum (nth index weights))))
+               (loop for index in active sum (aref weights index))))
         (unless active
           (return))
         (let ((distributed 0)
               (round-remaining remaining))
           (dolist (index active)
             (let* ((capacity (aref remaining-capacities index))
-                   (share (floor (* round-remaining (nth index weights))
+                   (share (floor (* round-remaining (aref weights index))
                                  total-weight))
                    (share (min share (or capacity round-remaining))))
               (when (plusp share)
@@ -394,7 +395,6 @@ unused main-axis space, and ALIGN controls child placement across the column."
           (loop with cursor = (+ main-start offset)
                 for child in children
                 for main-size in sizes
-                for index from 0
                 append
                 (let* ((align (or (layout-node-align-self child)
                                   (layout-node-align node)))
@@ -416,7 +416,7 @@ unused main-axis space, and ALIGN controls child placement across the column."
                                         :width cross-size
                                         :height main-size))))
                   (prog1 (%compute-layout child child-rect parent)
-                    (incf cursor (+ main-size (or (nth index gaps) 0)))))))))))
+                    (incf cursor (+ main-size (or (pop gaps) 0)))))))))))
 
 (defun %compute-layout (node rect parent)
   (let* ((target (layout-node-target node))
