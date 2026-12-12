@@ -203,31 +203,31 @@ TEXT. On a styled display the new text takes the first style."
     (setf (text-insert-position widget) (+ position (string-byte-length text)))
     widget))
 
-(defun %string-byte-position (string index)
+(defun %text-byte-position (widget index &key (start 0) (start-byte 0))
+  "Map character INDEX to a byte position, optionally continuing from START."
   (check-type index (integer 0 *))
-  (unless (<= index (length string))
-    (error 'type-error :datum index :expected-type `(integer 0 ,(length string))))
-  (loop for position below index sum (character-byte-length (char string position))))
+  (let* ((id (widget-id widget))
+         (position (when (typep index '(signed-byte 32))
+                     (if (< index start)
+                         (%text-advance-characters id 0 index)
+                         (%text-advance-characters id start-byte (- index start))))))
+    (unless (and position (not (minusp position)))
+      (let ((limit (%text-character-count id (text-length widget))))
+        (error 'type-error :datum index :expected-type `(integer 0 ,limit))))
+    position))
 
 (defun text-insert-character-position (widget)
   "Return the Lisp character index of the caret in the text display or editor WIDGET."
-  (let ((position (text-insert-position widget))
-        (text (value widget)))
-    (loop with bytes = 0
-          for character across text
-          for index from 0
-          when (>= bytes position) return index
-          do (incf bytes (character-byte-length character))
-          finally (return (length text)))))
+  (%text-character-count (widget-id widget) (text-insert-position widget)))
 
 (defun (setf text-insert-character-position) (index widget)
   "Move the caret before the character at INDEX in WIDGET, or to the end at its length."
-  (setf (text-insert-position widget) (%string-byte-position (value widget) index))
+  (setf (text-insert-position widget) (%text-byte-position widget index))
   index)
 
 (defun text-replace-characters (widget start end text)
   "Replace characters from START up to END in WIDGET with TEXT."
-  (let* ((source (value widget))
-         (from (%string-byte-position source start))
-         (to (if (eql start end) from (%string-byte-position source end))))
+  (let* ((from (%text-byte-position widget start))
+         (to (if (eql start end) from
+                 (%text-byte-position widget end :start start :start-byte from))))
     (text-replace widget from to text)))

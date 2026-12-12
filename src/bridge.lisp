@@ -880,6 +880,15 @@ process on macOS the first time Cocoa computed a NaN under it."
 (define-bridge-function ("clfl_text_insert_position" %text-insert-position) :int
   (id :long-long))
 
+(define-bridge-function ("clfl_text_character_count" %text-character-count) :int
+  (id  :long-long)
+  (end :int))
+
+(define-bridge-function ("clfl_text_advance_characters" %text-advance-characters) :int
+  (id       :long-long)
+  (position :int)
+  (count    :int))
+
 (define-bridge-function ("clfl_text_set_insert_position" %text-set-insert-position) :int
   (id       :long-long)
   (position :int))

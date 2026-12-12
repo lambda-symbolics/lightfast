@@ -157,6 +157,38 @@ int clfl_text_insert_position(widget_id id)
     return display ? display->insert_position() : -1;
 }
 
+// Count code points across lines, including tabs and newlines, not display columns.
+int clfl_text_character_count(widget_id id, int end)
+{
+    auto *display = any_display(id);
+    auto *buffer = display ? display->buffer() : nullptr;
+    if (!buffer || end < 0 || end > buffer->length()) {
+        return -1;
+    }
+    int count = 0;
+    for (int position = 0; position < end; position = buffer->next_char(position)) {
+        ++count;
+    }
+    return count;
+}
+
+// Start at a known byte boundary so a range needs only one forward pass.
+int clfl_text_advance_characters(widget_id id, int position, int count)
+{
+    auto *display = any_display(id);
+    auto *buffer = display ? display->buffer() : nullptr;
+    if (!buffer || position < 0 || position > buffer->length() || count < 0) {
+        return -1;
+    }
+    for (int i = 0; i < count; ++i) {
+        if (position >= buffer->length()) {
+            return -1;
+        }
+        position = buffer->next_char(position);
+    }
+    return position;
+}
+
 int clfl_text_set_insert_position(widget_id id, int position)
 {
     Fl_Text_Display *display = any_display(id);
