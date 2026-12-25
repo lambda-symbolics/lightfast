@@ -6,7 +6,10 @@ using namespace clfl_bridge;
 
 namespace {
 
-class ImagePasteReceiver : public Fl_Widget {
+// Wayland inspects the receiver's top window while decoding an external image.
+// A detached hidden window supplies that context without depending on the lifetime
+// of an application window. It is never shown and owns no native surface.
+class ImagePasteReceiver : public Fl_Window {
     std::string path_;
     clfl_callback callback_;
     widget_id token_;
@@ -33,8 +36,9 @@ class ImagePasteReceiver : public Fl_Widget {
 
 public:
     ImagePasteReceiver(const char *path, clfl_callback callback, widget_id token)
-        : Fl_Widget(0, 0, 0, 0), path_(path), callback_(callback), token_(token)
+        : Fl_Window(1, 1), path_(path), callback_(callback), token_(token)
     {
+        end();
         Fl::add_timeout(30.0, expire, this);
     }
 
