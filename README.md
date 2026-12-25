@@ -20,6 +20,7 @@ make awake-smoke
 make font-smoke
 make text-smoke
 make canvas-smoke
+make clipboard-smoke # replaces the clipboard on RUN_DISPLAY
 make demo
 ```
 
@@ -40,6 +41,19 @@ course, and every callback runs with the traps Lisp had. Declare a new foreign f
 
 Windows are resizable by default, so tiling compositors tile them; use
 `set-size-range` with equal minimum and maximum sizes for a fixed window.
+
+## Clipboard images
+
+Call `(paste-image pathname callback)` on the FLTK interface thread to save a
+clipboard image as PNG. It returns `t` when a request was accepted. The callback
+receives the supplied pathname after a successful write, or `nil` on failure
+or after 30 seconds without delivery. It may run before `paste-image` returns.
+Handle callback errors without unwinding through FLTK.
+
+If no clipboard image is available, `paste-image` returns `nil` without calling
+the callback, so the caller can continue native text paste. Create the destination
+directory first. A failed write may leave a partial file. FLTK provides the
+platform clipboard access and PNG conversion without external helper programs.
 
 ## Themes and fonts
 

@@ -956,6 +956,11 @@ process on macOS the first time Cocoa computed a NaN under it."
 (define-bridge-function ("clfl_copy_text" %copy-text) :void
   (value :string))
 
+(define-bridge-function ("clfl_paste_image" %paste-image) :int
+  (path :string)
+  (callback :pointer)
+  (token :long-long))
+
 (define-bridge-function ("clfl_popup_menu" %popup-menu) :int
   (items :pointer)
   (count :int))

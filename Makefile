@@ -36,6 +36,7 @@ SOURCES := native/api_core.cpp \
            native/api_drawing.cpp \
            native/api_images.cpp \
            native/api_capture.cpp \
+           native/api_clipboard.cpp \
            native/api_controls.cpp \
            native/api_dialogs.cpp \
            native/api_floats.cpp \
@@ -65,6 +66,7 @@ LDFLAGS += $(HOST_LDFLAGS) $(FLTK_LDFLAGS) $(HOST_LIBS)
 LISP_ENV := CL_SOURCE_REGISTRY=$(CURDIR)/:$(CL_SOURCE_REGISTRY) ASDF_OUTPUT_TRANSLATIONS=$(CURDIR)/:$(CURDIR)/build/common-lisp-cache/
 
 .PHONY: all native check check-headless check-display smoke layout-smoke widget-smoke awake-smoke font-smoke text-smoke input-smoke canvas-smoke demo layout-visual flat-theme-visual flat-theme-capture scrollbar-visual button-ellipsis-visual modern-widgets-visual clean
+.PHONY: clipboard-smoke
 
 all: native
 
@@ -108,6 +110,12 @@ input-smoke: build/input-events$(suffix $(BRIDGE))
 
 canvas-smoke: native
 	$(LISP_ENV) $(GUI_ENV) $(SBCL) --noinform --non-interactive --load scripts/smoke-canvas.lisp
+
+build/clipboard-image$(suffix $(BRIDGE)): scripts/clipboard-image.cpp $(BRIDGE)
+	$(CXX) $(CXXFLAGS) $< $(abspath $(BRIDGE)) -o $@ $(LDFLAGS)
+
+clipboard-smoke: build/clipboard-image$(suffix $(BRIDGE))
+	$(LISP_ENV) $(GUI_ENV) $(SBCL) --noinform --non-interactive --load scripts/smoke-clipboard.lisp --end-toplevel-options $(abspath $<)
 
 demo: native
 	$(LISP_ENV) $(GUI_ENV) $(SBCL) --load examples/demo.lisp --eval '(lightfast-demo:main)'

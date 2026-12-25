@@ -445,6 +445,34 @@ room above and below their text."
   (load-library)
   (%copy-text (or value "")))
 
+(defun paste-image (pathname callback)
+  "Request the clipboard image as a PNG file at PATHNAME on the interface thread.
+
+Return T if an image was requested, or NIL if the clipboard contains no image.
+With NIL, no callback runs and the caller can continue ordinary text paste.
+CALLBACK receives PATHNAME after a successful write, or NIL on a write or
+conversion failure or after 30 seconds without delivery. It runs once on the
+interface thread, possibly before this function returns. Keep errors within
+the callback rather than unwinding through FLTK. The destination directory
+must exist. A failed write can leave a partial file at PATHNAME."
+  (check-type callback function)
+  (load-library)
+  (let ((token nil))
+    (setf token
+          (next-callback-token
+           (lambda (widget-id event value)
+             (declare (ignore widget-id event))
+             (remhash token *callback-registry*)
+             (funcall callback (and (plusp (length value)) pathname)))))
+    (let ((accepted-p nil))
+      (unwind-protect
+           (setf accepted-p
+                 (plusp (%paste-image (namestring pathname)
+                                      (cffi:callback callback-dispatch) token)))
+        (unless accepted-p
+          (remhash token *callback-registry*)))
+      accepted-p)))
+
 (defun add-timeout (seconds callback &key repeat)
   (load-library)
   (let ((token (next-callback-token

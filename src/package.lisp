@@ -2,6 +2,7 @@
   (:nicknames #:cl-fltk)
   (:use #:cl)
   (:export
+   #:paste-image
    #:+event-activate+
    #:+event-change+
    #:+event-close+
