@@ -74,7 +74,10 @@ native: $(BRIDGE)
 
 $(BRIDGE): $(SOURCES) native/cl_fltk_bridge.hpp native/stock_icons.hpp $(STOCK_ICONS)
 	mkdir -p build
-	$(CXX) $(CXXFLAGS) $(SOURCES) -o $@ $(LDFLAGS)
+	@set -e; temporary="$@.tmp.$$$$"; \
+	trap 'rm -f "$$temporary"' EXIT; \
+	$(CXX) $(CXXFLAGS) $(SOURCES) -o "$$temporary" $(LDFLAGS); \
+	mv -f "$$temporary" "$@"
 
 check: check-headless check-display
 
