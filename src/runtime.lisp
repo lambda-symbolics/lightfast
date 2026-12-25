@@ -473,23 +473,44 @@ must exist. A failed write can leave a partial file at PATHNAME."
           (remhash token *callback-registry*)))
       accepted-p)))
 
+(defvar *timeout-tokens* (make-hash-table)
+  "Callback registry tokens owned by pending native timeout ids.")
+
 (defun add-timeout (seconds callback &key repeat)
+  "Run CALLBACK on the interface thread after SECONDS, repeating if REPEAT is true.
+Release the callback on one-shot dispatch or removal. Keep callback errors within
+Lisp rather than unwinding through FLTK."
   (load-library)
-  (let ((token (next-callback-token
-                (lambda (widget-id event value)
-                  (declare (ignore widget-id event value))
-                  (funcall callback)))))
-    (let ((id (%add-timeout (coerce seconds 'double-float)
-                            (if repeat 1 0)
-                            (cffi:callback callback-dispatch)
-                            token)))
-      (when (zerop id)
-        (remhash token *callback-registry*)
-        (error "Unable to add FLTK timeout."))
-      id)))
+  (let ((token nil)
+        (id nil))
+    (unwind-protect
+         (progn
+           (setf token
+                 (next-callback-token
+                  (lambda (widget-id event value)
+                    (declare (ignore widget-id event value))
+                    (unless repeat
+                      (remhash id *timeout-tokens*)
+                      (remhash token *callback-registry*))
+                    (funcall callback))))
+           (setf id (%add-timeout (coerce seconds 'double-float)
+                                 (if repeat 1 0)
+                                 (cffi:callback callback-dispatch)
+                                 token))
+           (when (zerop id)
+             (error "Unable to add FLTK timeout."))
+           (setf (gethash id *timeout-tokens*) token)
+           id)
+      (unless (and id (plusp id))
+        (remhash token *callback-registry*)))))
 
 (defun remove-timeout (id)
-  (plusp (%remove-timeout id)))
+  "Cancel timeout ID and release its callback. Return true if it was pending."
+  (prog1 (plusp (%remove-timeout id))
+    (let ((token (gethash id *timeout-tokens*)))
+      (when token
+        (remhash token *callback-registry*)
+        (remhash id *timeout-tokens*)))))
 
 (defun add-wakeup (callback)
   "Register CALLBACK to run on the interface thread whenever WAKE is called
