@@ -2,6 +2,10 @@
 
 #include <FL/Fl_Menu_Button.H>
 
+#ifndef __APPLE__
+#include <gio/gio.h>
+#endif
+
 #include <cstdint>
 
 using namespace clfl_bridge;
@@ -10,16 +14,19 @@ namespace {
 
 void configure_file_chooser_backend()
 {
-    // Use the desktop's own file dialog. FLTK tries zenity, then kdialog
-    // under KDE, then in-process GTK, and only falls back to its built-in
-    // browser when none of those works. The subprocess dialogs come first
-    // deliberately: they are crash-isolated, where a GTK assertion failure
-    // aborts the whole Lisp image. The SIGFPE these backends used to raise
-    // under SBCL is handled by the Lisp wrappers, which mask floating
-    // point traps around every modal dialog.
+    // Prefer desktop dialogs that run in a separate process.
     Fl::option(Fl::OPTION_FNFC_USES_ZENITY, true);
     Fl::option(Fl::OPTION_FNFC_USES_KDIALOG, true);
-    Fl::option(Fl::OPTION_FNFC_USES_GTK, true);
+#ifndef __APPLE__
+    // GTK aborts the process if the file chooser schema is missing.
+    // In that case, use the built-in FLTK dialog as the fallback.
+    auto *source = g_settings_schema_source_get_default();
+    auto *schema = source ? g_settings_schema_source_lookup(source, "org.gtk.Settings.FileChooser", TRUE) : nullptr;
+    Fl::option(Fl::OPTION_FNFC_USES_GTK, schema != nullptr);
+    if (schema) {
+        g_settings_schema_unref(schema);
+    }
+#endif
 }
 
 } // namespace

@@ -24,9 +24,9 @@ endif
 GUI_ENV :=
 else
 BRIDGE := build/liblightfast.so
-HOST_CXXFLAGS := $(shell pkg-config --cflags pangoft2 fontconfig)
+HOST_CXXFLAGS := $(shell pkg-config --cflags pangoft2 fontconfig gio-2.0)
 HOST_LDFLAGS := -shared
-HOST_LIBS := $(shell pkg-config --libs pangoft2 fontconfig)
+HOST_LIBS := $(shell pkg-config --libs pangoft2 fontconfig gio-2.0)
 GUI_ENV := DISPLAY=$(RUN_DISPLAY)
 endif
 
